@@ -1,11 +1,15 @@
-﻿namespace Capr.Libraries.Core.Sensor;
+﻿using Capr.Libraries.Core.School;
+
+namespace Capr.Libraries.Core.Sensor;
 
 public enum SensorType
 {
     Temperature,
     Humidity,
     CarbonDioxide,
-    PM
+    PM1,
+    PM2_5,
+    PM10
 }
 
 public enum ComparisonCondition
@@ -17,7 +21,9 @@ public enum ComparisonCondition
     Equal
 }
 
-public class Sensor
+public sealed class Sensor : Entity
 {
+    public required SensorType Type { get; init; }
 
+    public required Classroom Classroom { get; init; }
 }
