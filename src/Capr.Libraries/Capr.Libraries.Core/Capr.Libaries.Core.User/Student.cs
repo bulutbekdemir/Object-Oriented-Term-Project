@@ -1,5 +1,6 @@
-using System.Exception;
+using System;
 using Capr.Libraries.Core.Sensor;
+using Capr.Libraries.Core.School;
 
 namespace Capr.Libraries.Core.User;
 

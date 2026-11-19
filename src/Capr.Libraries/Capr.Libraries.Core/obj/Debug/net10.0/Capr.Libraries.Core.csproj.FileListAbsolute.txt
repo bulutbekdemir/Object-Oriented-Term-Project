@@ -1,0 +1,11 @@
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.AssemblyInfoInputs.cache
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.AssemblyInfo.cs
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.csproj.CoreCompileInputs.cache
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/bin/Debug/net10.0/Capr.Libraries.Core.deps.json
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/bin/Debug/net10.0/Capr.Libraries.Core.dll
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/bin/Debug/net10.0/Capr.Libraries.Core.pdb
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.dll
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/refint/Capr.Libraries.Core.dll
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/Capr.Libraries.Core.pdb
+/home/sincap/Projects/School/ObjectOrientedProgramming/TermProject/src/Capr.Libraries/Capr.Libraries.Core/obj/Debug/net10.0/ref/Capr.Libraries.Core.dll

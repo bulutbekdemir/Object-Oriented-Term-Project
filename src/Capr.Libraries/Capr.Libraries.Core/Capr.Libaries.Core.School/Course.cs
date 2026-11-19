@@ -2,19 +2,18 @@ namespace Capr.Libraries.Core.School;
 
 public class Course : Entity
 {
-    private readonly List<readonly Classroom> _classroomList = 
+    private readonly List<Classroom> _classrooms = 
                                         new List<Classroom>(); 
 
     public DayOfWeek Day { get; set; }
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
 
-    public IReadOnlyList List<readonly Classroom> ClassroomList 
-                                                => _classroomList;
+    public IReadOnlyList<Classroom> Classrooms => _classrooms;
 
-    public Course(Classroom classroom) 
+    public Course(Classroom[] classrooms) 
     {
-        this._classroom = classroom;
-
+        foreach(Classroom classroom in classrooms) 
+            this._classrooms.Add(classroom);
     }
 }

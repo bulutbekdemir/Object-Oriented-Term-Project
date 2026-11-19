@@ -1,17 +1,14 @@
 using Capr.Libraries.Core.School;
+using Capr.Libraries.Core.User;
 
 namespace Capr.Libraries.Core.Sensor;
 
 public sealed class AlarmRule : Entity
 {
-    public required Guid CreatedBy { get; init; }
-
+    public required User.User CreatedBy { get; init; }
     public required Classroom Classroom { get; init; }
-
     public required SensorType SensorType { get; init; }
-
     public required ComparisonCondition Condition { get; init; }
-
     public required decimal Threshold { get; init; }
 
     public bool IsTriggered(decimal currentValue)

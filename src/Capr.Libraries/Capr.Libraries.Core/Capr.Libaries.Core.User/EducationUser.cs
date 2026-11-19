@@ -2,7 +2,7 @@ using Capr.Libraries.Core.School;
 
 namespace Capr.Libraries.Core.User;
 
-public abstract record EducationUser : User 
+public abstract class EducationUser : User 
 {
     private readonly List<Course> _courses = [];
 
