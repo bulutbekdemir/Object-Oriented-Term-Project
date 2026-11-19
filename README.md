@@ -15,9 +15,9 @@ Project utilizes .NET Core 10 as backend of the application.
  - Project scope additions are:
     1. A Time Series Database hosted on network server.
     2. Different Classrooms.
-    3. Support of more than one gateway for STAR configured network nodes(sensors).
+    3. Support of modbus sensors.
     4. One gateway-to-network server, handling API requests.
-    5. Climate control via distributed NODE-RED on gateways.
+
 ## User Roles
 1. Student
     1. Only sees live and timely average for him/her's current class.   
