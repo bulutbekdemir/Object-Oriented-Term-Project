@@ -1,2 +1,8 @@
 <Solution>
+  <Folder Name="/Capr.Libraries/">
+    <Project Path="Capr.Libraries/Capr.Libraries.Core.School/Capr.Libraries.Core.School.csproj" />
+    <Project Path="Capr.Libraries/Capr.Libraries.Core.Sensor/Capr.Libraries.Core.Sensor.csproj" />
+    <Project Path="Capr.Libraries/Capr.Libraries.Core.User/Capr.Libraries.Core.User.csproj" />
+    <Project Path="Capr.Libraries/Capr.Libraries.Core/Capr.Libraries.Core.csproj" />
+  </Folder>
 </Solution>

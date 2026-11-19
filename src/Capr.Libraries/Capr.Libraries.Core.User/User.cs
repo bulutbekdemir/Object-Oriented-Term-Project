@@ -19,8 +19,8 @@ public abstract class User : Entity
     {
         return new AlarmRule
         {
-            CreatedBy = this,
-            Classroom = classroom,
+            CreatedByUserId = this.Id,
+            ClassroomId = classroom.Id,
             SensorType = sensorType,
             Condition = condition,
             Threshold = threshold

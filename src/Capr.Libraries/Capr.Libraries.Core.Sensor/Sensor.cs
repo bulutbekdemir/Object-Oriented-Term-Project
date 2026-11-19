@@ -25,5 +25,5 @@ public sealed class Sensor : Entity
 {
     public required SensorType Type { get; init; }
 
-    public required Classroom Classroom { get; init; }
+    public required Guid ClassroomId { get; init; }
 }
