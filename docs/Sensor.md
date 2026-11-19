@@ -1,2 +1,2 @@
 # Sensor
-There is different sensor. 
+There are  
