@@ -26,6 +26,9 @@ Sensor.Sensor sensor = _sensorType switch
     _ => throw new ArgumentOutOfRangeException(nameof(_sensorType), _sensorType, "Unexpected or null sensor type.")
 };
 
+Telemetry.ICreateTelemetryId _telemetryIdCreator = new Telemetry.TelemetryId();
+Telemetry.ICreateTelemetry _telemetryCreator = new Telemetry.CreateTelemetry();
+
 switch (_sensorType)
 {
     case "SHT4x" when sensor is Sensor.TH_Sensor thSensor:
@@ -38,6 +41,17 @@ switch (_sensorType)
             thSensor.NewHumidity(hum);
 
             Console.WriteLine($"Temp: {thSensor.GetTemperature()}, Hum: {thSensor.GetHumidity()}, Time: {thSensor.GetLastReading()}");
+
+            var telData = new Telemetry.TH_Sensor(
+                _telemetryIdCreator,
+                _telemetryCreator,
+                thSensor)
+            {
+                DeviceId = thSensor.Id,
+                ClassroomId = thSensor.ClassroomId
+            };
+            
+            Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
 
             Thread.Sleep(15000);
         }
