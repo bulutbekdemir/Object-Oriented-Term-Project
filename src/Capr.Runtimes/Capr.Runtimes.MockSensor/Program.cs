@@ -1,16 +1,46 @@
-﻿using Capr.Libraries.Core.Sensor;
-using Capr.Libraries.Telemetry;
+﻿using Sensor = Capr.Libraries.Core.Sensor;
+using Telemetry = Capr.Libraries.Telemetry;
 using Capr.Runtimes.MockSensor;
 
 Console.WriteLine("Hi\nPlease configure .env file\nDetails (will be) in docs/env.md");
 
 EnvReader.Load(".env");
 
-string apiKey = Environment.GetEnvironmentVariable("API_KEY");
-string databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
-string debug = Environment.GetEnvironmentVariable("DEBUG");
+string? _debug = Environment.GetEnvironmentVariable("DEBUG");
+bool dbg = _debug=="TRUE" ? true : false; 
 
-// Output the values
-Console.WriteLine($"API Key: {apiKey}");
-Console.WriteLine($"Database URL: {databaseUrl}");
-Console.WriteLine($"Debug Mode: {debug}");
+string? _sensorType = Environment.GetEnvironmentVariable("SENSOR");
+
+if(dbg)
+{
+    Console.WriteLine($"Sensor: {_sensorType}");
+}
+
+Guid ClassroomId = Guid.CreateVersion7(); 
+
+Sensor.Sensor sensor = _sensorType switch
+{
+    "SHT4x" => new Sensor.TH_Sensor(){ClassroomId = ClassroomId}, 
+    "SCD4x" => new Sensor.CO2_Sensor(){ClassroomId = ClassroomId}, 
+    "SEN65" => new Sensor.PM_Sensor(){ClassroomId = ClassroomId}, 
+    _ => throw new ArgumentOutOfRangeException(nameof(_sensorType), _sensorType, "Unexpected or null sensor type.")
+};
+
+switch (_sensorType)
+{
+    case "SHT4x" when sensor is Sensor.TH_Sensor thSensor:
+        for (;;)
+        {
+            decimal temp = Random.Shared.Next(-4000, 12501) / 100m;
+            decimal hum = Random.Shared.Next(0, 1010) / 10m;
+            
+            thSensor.NewTemperature(temp);
+            thSensor.NewHumidity(hum);
+
+            Console.WriteLine($"Temp: {thSensor.GetTemperature()}, Hum: {thSensor.GetHumidity()}, Time: {thSensor.GetLastReading()}");
+
+            Thread.Sleep(15000);
+        }
+        break;
+}
+
