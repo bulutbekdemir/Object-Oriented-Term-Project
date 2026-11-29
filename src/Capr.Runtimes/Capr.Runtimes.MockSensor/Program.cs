@@ -55,6 +55,70 @@ switch (_sensorType)
 
             Thread.Sleep(15000);
         }
-        break;
+    case "SCD4x" when sensor is Sensor.CO2_Sensor co2Sensor:
+        for (;;)
+        {
+            // Sensirion SCD4x measurement ranges: CO2 (400–5000 ppm), T (-10..60 °C), RH (0..100 %)
+            decimal temp = Random.Shared.Next(-1000, 6001) / 100m;
+            decimal hum = Random.Shared.Next(0, 1001) / 10m;
+            int co2 = Random.Shared.Next(400, 5001);
+
+            co2Sensor.NewTemperature(temp);
+            co2Sensor.NewHumidity(hum);
+            co2Sensor.NewCO2(co2);
+
+            Console.WriteLine($"CO2: {co2Sensor.GetCO2()}, Temp: {co2Sensor.GetTemperature()}, Hum: {co2Sensor.GetHumidity()}, Time: {co2Sensor.GetLastReading()}");
+
+            var telData = new Telemetry.CO2_Sensor(
+                _telemetryIdCreator,
+                _telemetryCreator,
+                co2Sensor)
+            {
+                DeviceId = co2Sensor.Id,
+                ClassroomId = co2Sensor.ClassroomId
+            };
+
+            Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
+
+            Thread.Sleep(15000);
+        }
+
+    case "SEN65" when sensor is Sensor.PM_Sensor pmSensor:
+        for (;;)
+        {
+            // Sensirion SEN65 measurement ranges: PM (0..1000 µg/m³), VOC/NOx index (1..500), T (-10..50 °C), RH (0..90 %)
+            decimal temp = Random.Shared.Next(-1000, 5001) / 100m;
+            decimal hum = Random.Shared.Next(0, 901) / 10m;
+            decimal pm1 = Random.Shared.Next(0, 10001) / 10m;
+            decimal pm2_5 = Random.Shared.Next((int)(pm1 * 10), 10001) / 10m;
+            decimal pm4 = Random.Shared.Next((int)(pm2_5 * 10), 10001) / 10m;
+            decimal pm10 = Random.Shared.Next((int)(pm4 * 10), 10001) / 10m;
+            decimal voc = Random.Shared.Next(1, 501);
+            decimal nox = Random.Shared.Next(1, 501);
+
+            pmSensor.NewTemperature(temp);
+            pmSensor.NewHumidity(hum);
+            pmSensor.NewPM1(pm1);
+            pmSensor.NewPM2_5(pm2_5);
+            pmSensor.NewPM4(pm4);
+            pmSensor.NewPM10(pm10);
+            pmSensor.NewVOC(voc);
+            pmSensor.NewNOx(nox);
+
+            Console.WriteLine($"PM1: {pmSensor.GetPM1()}, PM2.5: {pmSensor.GetPM2_5()}, PM4: {pmSensor.GetPM4()}, PM10: {pmSensor.GetPM10()}, VOC: {pmSensor.GetVOC()}, NOx: {pmSensor.GetNOx()}, Temp: {pmSensor.GetTemperature()}, Hum: {pmSensor.GetHumidity()}, Time: {pmSensor.GetLastReading()}");
+
+            var telData = new Telemetry.PM_Sensor(
+                _telemetryIdCreator,
+                _telemetryCreator,
+                pmSensor)
+            {
+                DeviceId = pmSensor.Id,
+                ClassroomId = pmSensor.ClassroomId
+            };
+
+            Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
+
+            Thread.Sleep(15000);
+        }
 }
 
