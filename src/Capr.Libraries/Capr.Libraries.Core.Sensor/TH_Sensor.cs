@@ -6,6 +6,7 @@ namespace Capr.Libraries.Core.Sensor;
 
 public interface ITH_SensorData
 {
+    DateTime GetLastReading();
     decimal GetTemperature();
     decimal GetHumidity(); 
 }

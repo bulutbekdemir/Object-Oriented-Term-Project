@@ -1,0 +1,32 @@
+﻿using Capr.Libraries.Core.Sensor;
+
+namespace Capr.Libraries.Telemetry;
+
+public class TH_Sensor : TelemetryData
+{
+    private readonly ICreateTelemetry _telemetryCreator;
+
+    [JsonIgnore]
+    public string Topic
+    {
+        get
+        {
+            return _telemetryCreator.CreateTopic(base.ClassroomId, base.DeviceId);
+        }
+    }
+
+    [JsonPropertyName("T")]
+    public decimal Temperature { get; init; }
+
+    [JsonPropertyName("H")]
+    public decimal Humidity { get; init; }
+
+    public TH_Sensor(ICreateTelemetry TelemetryCreator, 
+                    ITH_SensorData SensorData)
+    {
+        _telemetryCreator = TelemetryCreator;
+        base.Date = sensorData.GetLastReading();
+        this.Temperature = SensorData.GetTemperature();
+        this.Humidity = SensorData.GetHumidity(); 
+    }
+}

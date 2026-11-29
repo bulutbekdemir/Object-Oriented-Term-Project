@@ -24,7 +24,7 @@ public interface IPM_SensorReading : ITH_SensorReading
     void NewNOx(decimal nox);
 }
 
-public class PM_Sensor: TH_Sensor, ISEN65_SensorData, ISEN65_SensorReading
+public class PM_Sensor: TH_Sensor, IPM_SensorData, IPM_SensorReading
 {
     public decimal GetPM1()
     {

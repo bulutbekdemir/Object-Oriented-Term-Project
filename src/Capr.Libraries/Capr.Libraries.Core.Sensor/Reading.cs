@@ -5,6 +5,8 @@ namespace Capr.Libraries.Core.Sensor;
 
 public abstract class SensorReading : Sensor
 {
+    private DateTime _lastReading {get; set;}
+
     private readonly Dictionary<SensorType, decimal> _reading = new();
 
     public IReadOnlyDictionary<SensorType, decimal> Reading => _reading;
@@ -17,5 +19,11 @@ public abstract class SensorReading : Sensor
     protected void NewReading(SensorType type, decimal value)
     {
         _reading[type] = value;
+        this._lastReading = DateTime.UtcNow;
+    }
+
+    public DateTime GetLastReading()
+    {
+        return this._lastReading;
     }
 }

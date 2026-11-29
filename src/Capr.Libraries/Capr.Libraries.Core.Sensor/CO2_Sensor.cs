@@ -18,7 +18,7 @@ public class CO2_Sensor : TH_Sensor, ICO2_SensorData, ICO2_SensorReading
 {
     public int GetCO2()
     {
-        return base.(int)GetReading(SensorType.CarbonDioxide);
+        return (int)base.GetReading(SensorType.CarbonDioxide);
     }
 
     public void NewCO2(int co2)
