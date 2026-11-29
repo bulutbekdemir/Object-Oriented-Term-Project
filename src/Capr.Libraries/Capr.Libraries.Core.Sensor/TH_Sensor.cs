@@ -19,6 +19,9 @@ public interface ITH_SensorReading
 
 public class TH_Sensor : SensorReading, ITH_SensorData, ITH_SensorReading
 {
+    public TH_Sensor(Guid ClassroomId) : base(ClassroomId)
+    {}
+
     public decimal GetTemperature() 
     {
         return base.GetReading(SensorType.Temperature);

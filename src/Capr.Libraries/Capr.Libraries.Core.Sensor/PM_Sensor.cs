@@ -26,6 +26,9 @@ public interface IPM_SensorReading : ITH_SensorReading
 
 public class PM_Sensor: TH_Sensor, IPM_SensorData, IPM_SensorReading
 {
+    public PM_Sensor(Guid ClassroomId) : base(ClassroomId)
+    {}
+
     public decimal GetPM1()
     {
         return base.GetReading(SensorType.PM1);

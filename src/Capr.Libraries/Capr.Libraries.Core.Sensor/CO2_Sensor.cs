@@ -16,6 +16,9 @@ public interface ICO2_SensorReading : ITH_SensorReading
 
 public class CO2_Sensor : TH_Sensor, ICO2_SensorData, ICO2_SensorReading
 {
+    public CO2_Sensor(Guid ClassroomId) : base(ClassroomId)
+    {}
+
     public int GetCO2()
     {
         return (int)base.GetReading(SensorType.CarbonDioxide);

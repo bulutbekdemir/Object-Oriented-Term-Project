@@ -5,6 +5,9 @@ namespace Capr.Libraries.Core.Sensor;
 
 public abstract class SensorReading : Sensor
 {
+    public SensorReading(Guid ClassroomId) : base(ClassroomId)
+    {}
+
     private DateTime _lastReading {get; set;}
 
     private readonly Dictionary<SensorType, decimal> _reading = new();

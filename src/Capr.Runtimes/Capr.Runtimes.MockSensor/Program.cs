@@ -23,9 +23,9 @@ Guid ClassroomId = Guid.CreateVersion7();
 
 Sensor.Sensor sensor = _sensorType switch
 {
-    "SHT4x" => new Sensor.TH_Sensor(){ClassroomId = ClassroomId}, 
-    "SCD4x" => new Sensor.CO2_Sensor(){ClassroomId = ClassroomId}, 
-    "SEN65" => new Sensor.PM_Sensor(){ClassroomId = ClassroomId}, 
+    "SHT4x" => new Sensor.TH_Sensor(ClassroomId), 
+    "SCD4x" => new Sensor.CO2_Sensor(ClassroomId), 
+    "SEN65" => new Sensor.PM_Sensor(ClassroomId), 
     _ => throw new ArgumentOutOfRangeException(nameof(_sensorType), _sensorType, "Unexpected or null sensor type.")
 };
 

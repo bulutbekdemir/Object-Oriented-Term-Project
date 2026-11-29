@@ -26,5 +26,10 @@ public enum ComparisonCondition
 
 public class Sensor : Entity
 {
-    public required Guid ClassroomId { get; init; }
+    public Guid ClassroomId { get; init; }
+
+    public Sensor(Guid ClassroomId)
+    {
+        this.ClassroomId = ClassroomId;
+    }
 }
