@@ -15,8 +15,6 @@ Project utilizes .NET Core 10 as backend of the application.
  - Project scope additions are:
     1. A Time Series Database hosted on network server.
     2. Different Classrooms.
-    3. Support of modbus sensors.
-    4. One gateway-to-network server, handling API requests.
 
 ## User Roles
 1. Student
