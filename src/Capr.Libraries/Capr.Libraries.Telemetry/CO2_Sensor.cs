@@ -1,4 +1,5 @@
-﻿using Capr.Libraries.Core.Sensor;
+﻿using System.Text.Json.Serialization;
+using Capr.Libraries.Core.Sensor;
 
 namespace Capr.Libraries.Telemetry;
 

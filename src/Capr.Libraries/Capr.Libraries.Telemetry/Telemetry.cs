@@ -1,4 +1,8 @@
-﻿namespace Capr.Libraries.Telemetry;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using Capr.Libraries.Core.Sensor;
+
+namespace Capr.Libraries.Telemetry;
 
 public interface ICreateTelemetry
 {

@@ -24,7 +24,7 @@ public enum ComparisonCondition
     Equal
 }
 
-public sealed class Sensor : Entity
+public class Sensor : Entity
 {
     public required Guid ClassroomId { get; init; }
 }

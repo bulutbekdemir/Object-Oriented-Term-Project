@@ -1,4 +1,5 @@
-﻿using Capr.Libraries.Core.Sensor;
+﻿using System.Text.Json.Serialization;
+using Capr.Libraries.Core.Sensor;
 
 namespace Capr.Libraries.Telemetry;
 
@@ -25,7 +26,7 @@ public class TH_Sensor : TelemetryData
                     ITH_SensorData SensorData)
     {
         _telemetryCreator = TelemetryCreator;
-        base.Date = sensorData.GetLastReading();
+        base.Date = SensorData.GetLastReading();
         this.Temperature = SensorData.GetTemperature();
         this.Humidity = SensorData.GetHumidity(); 
     }

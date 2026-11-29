@@ -4,5 +4,9 @@
     <Project Path="Capr.Libraries/Capr.Libraries.Core.Sensor/Capr.Libraries.Core.Sensor.csproj" />
     <Project Path="Capr.Libraries/Capr.Libraries.Core.User/Capr.Libraries.Core.User.csproj" />
     <Project Path="Capr.Libraries/Capr.Libraries.Core/Capr.Libraries.Core.csproj" />
+    <Project Path="Capr.Libraries/Capr.Libraries.Telemetry/Capr.Libraries.Telemetry.csproj" />
+  </Folder>
+  <Folder Name="/Capr.Tests/">
+    <Project Path="Capr.Tests/Capr.Tests.Libaries.Telemetry.Unit/Capr.Tests.Libaries.Telemetry.Unit.csproj" />
   </Folder>
 </Solution>
