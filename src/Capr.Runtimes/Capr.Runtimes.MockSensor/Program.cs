@@ -11,6 +11,9 @@ bool dbg = _debug=="TRUE" ? true : false;
 
 string? _sensorType = Environment.GetEnvironmentVariable("SENSOR");
 
+string? _wait = Environment.GetEnvironmentVariable("WAIT");
+int waitSeconds = _wait == null ? 15000 : Convert.ToInt32(_wait)*1000;
+
 if(dbg)
 {
     Console.WriteLine($"Sensor: {_sensorType}");
@@ -53,7 +56,7 @@ switch (_sensorType)
             
             Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
 
-            Thread.Sleep(15000);
+            Thread.Sleep(waitSeconds);
         }
     case "SCD4x" when sensor is Sensor.CO2_Sensor co2Sensor:
         for (;;)
@@ -80,7 +83,7 @@ switch (_sensorType)
 
             Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
 
-            Thread.Sleep(15000);
+            Thread.Sleep(waitSeconds);
         }
 
     case "SEN65" when sensor is Sensor.PM_Sensor pmSensor:
@@ -118,7 +121,7 @@ switch (_sensorType)
 
             Console.WriteLine($"Topic: {telData.Topic} Payload: {telData.ToJson()}");
 
-            Thread.Sleep(15000);
+            Thread.Sleep(waitSeconds);
         }
 }
 
