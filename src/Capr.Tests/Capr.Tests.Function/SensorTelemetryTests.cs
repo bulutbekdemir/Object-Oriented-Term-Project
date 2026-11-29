@@ -10,13 +10,15 @@ public sealed class SensorTelemetryTests
     private static readonly Guid ClassroomId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
     private static readonly Guid DeviceId = Guid.Parse("11111111-2222-3333-4444-555555555555");
 
+    private const string MessageId = "8K2P9";
+
     [Fact]
     public void TemperatureHumiditySensor_ProducesTemperatureAndHumidity()
     {
         var sensor = new Sensors.TH_Sensor { Id = DeviceId, ClassroomId = ClassroomId };
         AddTemperatureAndHumidity(sensor);
 
-        var telemetry = new TH_Sensor(new CreateTelemetry(), sensor)
+        var telemetry = new TH_Sensor(new FixedTelemetryId(), new CreateTelemetry(), sensor)
         {
             ClassroomId = sensor.ClassroomId,
             DeviceId = sensor.Id
@@ -32,7 +34,7 @@ public sealed class SensorTelemetryTests
         AddTemperatureAndHumidity(sensor);
         sensor.NewCO2(720);
 
-        TH_Sensor telemetry = new CO2_Sensor(new CreateTelemetry(), sensor)
+        TH_Sensor telemetry = new CO2_Sensor(new FixedTelemetryId(), new CreateTelemetry(), sensor)
         {
             ClassroomId = sensor.ClassroomId,
             DeviceId = sensor.Id
@@ -53,7 +55,7 @@ public sealed class SensorTelemetryTests
         sensor.NewVOC(60m);
         sensor.NewNOx(12m);
 
-        TH_Sensor telemetry = new PM_Sensor(new CreateTelemetry(), sensor)
+        TH_Sensor telemetry = new PM_Sensor(new FixedTelemetryId(), new CreateTelemetry(), sensor)
         {
             ClassroomId = sensor.ClassroomId,
             DeviceId = sensor.Id
@@ -77,10 +79,12 @@ public sealed class SensorTelemetryTests
     {
         Assert.Equal($"capr/v1/classrooms/{ClassroomId}/devices/{DeviceId}/telemetry", telemetry.Topic);
 
-        using var document = JsonDocument.Parse(telemetry.ToJson());
+        string json = telemetry.ToJson();
+        Assert.Equal(json, telemetry.ToJson());
+        using var document = JsonDocument.Parse(json);
         JsonElement payload = document.RootElement;
         var expectedKeys = measurements.Select(measurement => measurement.Key)
-            .Concat(new[] { "At"})
+            .Concat(new[] { "At", "Mid" })
             .Order(StringComparer.Ordinal)
             .ToArray();
         var actualKeys = payload.EnumerateObject()
@@ -89,6 +93,7 @@ public sealed class SensorTelemetryTests
             .ToArray();
 
         Assert.Equal(expectedKeys, actualKeys);
+        Assert.Equal(MessageId, payload.GetProperty("Mid").GetString());
 
         DateTime timestamp = payload.GetProperty("At").GetDateTime();
         Assert.Equal(DateTimeKind.Utc, timestamp.Kind);
@@ -98,5 +103,10 @@ public sealed class SensorTelemetryTests
         {
             Assert.Equal(value, payload.GetProperty(key).GetDecimal());
         }
+    }
+
+    private sealed class FixedTelemetryId : ICreateTelemetryId
+    {
+        public string NewMsgId() => MessageId;
     }
 }

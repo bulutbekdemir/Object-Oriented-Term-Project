@@ -8,7 +8,7 @@ public interface ICreateTelemetryId
     string NewMsgId(); 
 }
 
-public class TelemetryId
+public class TelemetryId : ICreateTelemetryId
 {
     private const string Base36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 

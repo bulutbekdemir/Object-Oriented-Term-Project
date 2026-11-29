@@ -25,7 +25,7 @@ public abstract class TelemetryData
 {
     /// <summary>As Message Id</summary>
     [JsonPropertyName("Mid")]
-    public required string MessageId {get; init;}
+    public string MessageId { get; }
 
     /// <summary> Sensor last red at </summary>
     [JsonPropertyName("At")]

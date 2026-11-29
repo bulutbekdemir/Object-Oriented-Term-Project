@@ -16,4 +16,12 @@ public sealed class TelemetryContractTests
             "capr/v1/classrooms/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/devices/11111111-2222-3333-4444-555555555555/telemetry",
             topic);
     }
+
+    [Fact]
+    public void NewMessageId_UsesFiveUppercaseBase36Characters()
+    {
+        ICreateTelemetryId generator = new TelemetryId();
+
+        Assert.Matches(@"\A[0-9A-Z]{5}\z", generator.NewMsgId());
+    }
 }
