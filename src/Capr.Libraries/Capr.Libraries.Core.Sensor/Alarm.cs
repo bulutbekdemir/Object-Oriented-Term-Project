@@ -21,3 +21,14 @@ public sealed class AlarmRule : Entity
         };
     }
 }
+
+public sealed record AlarmEvent : EntityRecord
+{
+    public required Guid AlarmRuleId { get; init; }
+
+    public required Guid SensorId { get; init; }
+
+    public required decimal ObservedValue { get; init; }
+
+    public DateTime TriggeredAt { get; init; } = DateTime.UtcNow;
+}

@@ -1,0 +1,21 @@
+using System;
+using System.Collections.Generic;
+
+namespace Capr.Libraries.Core.Sensor;
+
+public abstract class SensorReading : Sensor
+{
+    private readonly Dictionary<SensorType, decimal> _reading = new();
+
+    public IReadOnlyDictionary<SensorType, decimal> Reading => _reading;
+
+    protected decimal GetReading(SensorType type)
+    {
+        return _reading.TryGetValue(type, out decimal value) ? value : 0m;
+    }
+
+    protected void NewReading(SensorType type, decimal value)
+    {
+        _reading[type] = value;
+    }
+}

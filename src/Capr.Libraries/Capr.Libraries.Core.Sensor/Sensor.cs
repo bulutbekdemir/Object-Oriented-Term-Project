@@ -9,7 +9,10 @@ public enum SensorType
     CarbonDioxide,
     PM1,
     PM2_5,
-    PM10
+    PM4,
+    PM10,
+    VOC,
+    NOx
 }
 
 public enum ComparisonCondition
@@ -23,7 +26,5 @@ public enum ComparisonCondition
 
 public sealed class Sensor : Entity
 {
-    public required SensorType Type { get; init; }
-
     public required Guid ClassroomId { get; init; }
 }

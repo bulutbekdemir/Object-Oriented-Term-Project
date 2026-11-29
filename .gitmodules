@@ -1,0 +1,6 @@
+[submodule "src/modbus"]
+	path = src/modbus
+	url = git@gitlab.com:sincapson/modbus.git
+[submodule "src/stateless"]
+	path = src/stateless
+	url = git@github.com:dotnet-state-machine/stateless.git
