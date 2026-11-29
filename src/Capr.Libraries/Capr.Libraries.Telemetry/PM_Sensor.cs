@@ -23,9 +23,10 @@ public class PM_Sensor : TH_Sensor
     [JsonPropertyName("NOx")]
     public decimal NOx { get; init; }
 
-    public PM_Sensor(ICreateTelemetry TelemetryCreator, 
-                     IPM_SensorData SensorData) 
-        : base(TelemetryCreator, SensorData)
+    public PM_Sensor(ICreateTelemetryId TelemetryIdCreator,
+                    ICreateTelemetry TelemetryCreator, 
+                    IPM_SensorData SensorData) 
+                    : base(TelemetryIdCreator,TelemetryCreator, SensorData)
     {
         this.PM1 = SensorData.GetPM1();
         this.PM2_5 = SensorData.GetPM2_5();

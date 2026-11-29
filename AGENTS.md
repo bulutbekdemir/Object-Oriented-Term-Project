@@ -47,12 +47,12 @@ Use this topic format:
 `capr/v1/classrooms/{classroomId}/devices/{deviceId}/telemetry`
 
 Example payload:
-
+Ths is example for TH: 
+Message ID for deduplication, it follows a 24 hour basic increment
 ```json
 {
-  "messageId": "019...",
-  "sensorType": "Temperature",
-  "value": 22.6,
-  "unit": "Celsius",
-  "measuredAtUtc": "2026-11-29T12:00:00Z"
+  "Mid": "019...", 
+  "At": "2026-11-29T12:00:00Z",
+  "T": 22.6,
+  "H": 54.4,
 }

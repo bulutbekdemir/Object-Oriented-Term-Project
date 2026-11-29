@@ -23,20 +23,28 @@ public class CreateTelemetry : ICreateTelemetry
 
 public abstract class TelemetryData
 {
+    /// <summary>As Message Id</summary>
+    [JsonPropertyName("Mid")]
+    public required string MessageId {get; init;}
+
+    /// <summary> Sensor last red at </summary>
     [JsonPropertyName("At")]
     public DateTime Date { get; init; } 
-    
-    /// <summary>As Classroom Id</summary>
-    [JsonPropertyName("Cid")]
-    public required Guid ClassroomId { get; init; }
 
-    /// <summary>As Device Id</summary>
-    [JsonPropertyName("Did")]
-    public required Guid DeviceId { get; init; }
+    [JsonIgnore]
+    public Guid ClassroomId { get; init; }
+
+    [JsonIgnore]
+    public Guid DeviceId { get; init; }
 
     public string ToJson(bool indented = false)
     {
         var options = new JsonSerializerOptions { WriteIndented = indented };
         return JsonSerializer.Serialize(this, GetType(), options);
+    }
+
+    public TelemetryData(ICreateTelemetryId TelemetryIdCreator)
+    {
+        this.MessageId = TelemetryIdCreator.NewMsgId();
     }
 }

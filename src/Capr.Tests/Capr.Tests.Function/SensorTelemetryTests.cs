@@ -80,7 +80,7 @@ public sealed class SensorTelemetryTests
         using var document = JsonDocument.Parse(telemetry.ToJson());
         JsonElement payload = document.RootElement;
         var expectedKeys = measurements.Select(measurement => measurement.Key)
-            .Concat(new[] { "At", "Cid", "Did" })
+            .Concat(new[] { "At"})
             .Order(StringComparer.Ordinal)
             .ToArray();
         var actualKeys = payload.EnumerateObject()
@@ -89,8 +89,6 @@ public sealed class SensorTelemetryTests
             .ToArray();
 
         Assert.Equal(expectedKeys, actualKeys);
-        Assert.Equal(ClassroomId, payload.GetProperty("Cid").GetGuid());
-        Assert.Equal(DeviceId, payload.GetProperty("Did").GetGuid());
 
         DateTime timestamp = payload.GetProperty("At").GetDateTime();
         Assert.Equal(DateTimeKind.Utc, timestamp.Kind);

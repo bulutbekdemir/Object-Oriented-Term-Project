@@ -22,8 +22,9 @@ public class TH_Sensor : TelemetryData
     [JsonPropertyName("H")]
     public decimal Humidity { get; init; }
 
-    public TH_Sensor(ICreateTelemetry TelemetryCreator, 
-                    ITH_SensorData SensorData)
+    public TH_Sensor(ICreateTelemetryId TelemetryIdCreator,
+                    ICreateTelemetry TelemetryCreator, 
+                    ITH_SensorData SensorData) : base(TelemetryIdCreator)
     {
         _telemetryCreator = TelemetryCreator;
         base.Date = SensorData.GetLastReading();
