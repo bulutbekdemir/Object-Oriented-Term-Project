@@ -8,5 +8,6 @@
   </Folder>
   <Folder Name="/Capr.Tests/">
     <Project Path="Capr.Tests/Capr.Tests.Libaries.Telemetry.Unit/Capr.Tests.Libaries.Telemetry.Unit.csproj" />
+    <Project Path="Capr.Tests/Capr.Tests.Function/Capr.Tests.Function.csproj" />
   </Folder>
 </Solution>
