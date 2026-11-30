@@ -15,7 +15,7 @@ public sealed class SensorTelemetryTests
     [Fact]
     public void TemperatureHumiditySensor_ProducesTemperatureAndHumidity()
     {
-        var sensor = new Sensors.TH_Sensor { Id = DeviceId, ClassroomId = ClassroomId };
+        var sensor = new Sensors.TH_Sensor(ClassroomId) { Id = DeviceId };
         AddTemperatureAndHumidity(sensor);
 
         var telemetry = new TH_Sensor(new FixedTelemetryId(), new CreateTelemetry(), sensor)
@@ -30,7 +30,7 @@ public sealed class SensorTelemetryTests
     [Fact]
     public void CarbonDioxideSensor_IncludesCarbonDioxide()
     {
-        var sensor = new Sensors.CO2_Sensor { Id = DeviceId, ClassroomId = ClassroomId };
+        var sensor = new Sensors.CO2_Sensor(ClassroomId) { Id = DeviceId };
         AddTemperatureAndHumidity(sensor);
         sensor.NewCO2(720);
 
@@ -46,7 +46,7 @@ public sealed class SensorTelemetryTests
     [Fact]
     public void ParticulateSensor_IncludesItsAdditionalMeasurements()
     {
-        var sensor = new Sensors.PM_Sensor { Id = DeviceId, ClassroomId = ClassroomId };
+        var sensor = new Sensors.PM_Sensor(ClassroomId) { Id = DeviceId };
         AddTemperatureAndHumidity(sensor);
         sensor.NewPM1(1.1m);
         sensor.NewPM2_5(2.5m);

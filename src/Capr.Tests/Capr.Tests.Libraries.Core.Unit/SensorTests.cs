@@ -8,7 +8,7 @@ public sealed class SensorTests
     [Fact]
     public void UpdatingTemperature_ReplacesItsReadingAndPreservesHumidity()
     {
-        var sensor = new TH_Sensor { ClassroomId = Guid.NewGuid() };
+        var sensor = new TH_Sensor(Guid.NewGuid());
         sensor.NewTemperature(20m);
         sensor.NewHumidity(48m);
 
@@ -23,7 +23,7 @@ public sealed class SensorTests
     [Fact]
     public void RecordingZero_AddsAReadingForThatMetric()
     {
-        var sensor = new CO2_Sensor { ClassroomId = Guid.NewGuid() };
+        var sensor = new CO2_Sensor(Guid.NewGuid());
         Assert.False(sensor.Reading.ContainsKey(SensorType.CarbonDioxide));
 
         sensor.NewCO2(0);
