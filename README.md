@@ -9,9 +9,8 @@ Project utilizes .NET Core 10 as backend of the application.
 - Project minimum requirements are which firstly indicated in
 `Project Suggestion` document:
     1. Measured parameters are Temperature, Humidity, $CO_2$, $PM_{1,2.5,10}$   
-    2. At least one device utilizes serial port.
-    3. Live alarm mechanism 
-    4. Minimum 3 Different User Roles: Student, Teacher, Engineer.  
+    2. Live alarm mechanism 
+    3. Minimum 3 Different User Roles: Student, Teacher, Engineer.  
  - Project scope additions are:
     1. A Time Series Database hosted on network server.
     2. Different Classrooms.
@@ -31,7 +30,7 @@ Project utilizes .NET Core 10 as backend of the application.
     2. Can define alarm limits.
     3. Can see all data points.
     4. Can see logs.
-    5. Can inspect status and send commands to climate devices.
+    5. Can inspect status and send commands to nodes.
 #### About how I named the project
 - First I wrote the project scope which basically it's name on the 
 `Project Suggestion` document
