@@ -1,0 +1,10 @@
+FROM eclipse-mosquitto:2
+
+RUN printf '%s\n' \
+    'listener 1883' \
+    'allow_anonymous true' \
+    > /mosquitto/config/capr.conf
+
+EXPOSE 1883
+
+CMD ["mosquitto", "-c", "/mosquitto/config/capr.conf"]

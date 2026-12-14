@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="MQTTnet" Version="5.1.0.1559" />
     <ProjectReference Include="..\..\Capr.Libraries\Capr.Libraries.Core.Sensor\Capr.Libraries.Core.Sensor.csproj" />
     <ProjectReference Include="..\..\Capr.Libraries\Capr.Libraries.Telemetry\Capr.Libraries.Telemetry.csproj" />
   </ItemGroup>
