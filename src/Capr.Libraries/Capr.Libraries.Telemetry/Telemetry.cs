@@ -39,8 +39,11 @@ public abstract class TelemetryData
 
     public string ToJson(bool indented = false)
     {
-        var options = new JsonSerializerOptions { WriteIndented = indented };
-        return JsonSerializer.Serialize(this, GetType(), options);
+        var context = indented
+            ? new TelemetryJson(new JsonSerializerOptions { WriteIndented = true })
+            : TelemetryJson.Default;
+
+        return JsonSerializer.Serialize(this, GetType(), context);
     }
 
     public TelemetryData(ICreateTelemetryId TelemetryIdCreator)

@@ -33,8 +33,7 @@ Guid SensorId = _sensorId == null ?  Guid.CreateVersion7() :
                                                 Guid.Parse(_sensorId);
 
 string? _mqtt = Environment.GetEnvironmentVariable("MQTT");
-string MQTT = _mqtt == null ?  "127.0.0.1":  
-                                                Guid.Parse(_mqtt);
+string MQTT = _mqtt == null ?  "127.0.0.1":  _mqtt;
 
 if(dbg)
     Console.WriteLine($"Sensor: {_sensorType}");
