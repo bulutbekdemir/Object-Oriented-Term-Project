@@ -1,0 +1,25 @@
+# CAPR v1
+
+## Application
+
+One Debian 13 DigitalOcean Droplet (`ams3`, `s-1vcpu-512mb-10gb`) runs PocketBase, Mosquitto, Caddy, and a .NET console worker. PocketBase is the database and auth service; no AWS, ASP.NET, Docker, or desktop client. `sincap.dev` serves the static login and dashboard, `dev.sincap.dev` exposes the PocketBase backend and admin UI, `mqtt.sincap.dev` serves raw MQTT over TLS with per-device credentials and topic ACLs, and `sms.sincap.dev` exposes the SMS queue and status API. The MQTT record is DNS-only. Serve a simple responsive dashboard styled after the reference homework: warm off-white, serif type, thin rose borders, and plain forms.
+
+- Engineers create teachers, classrooms, devices, and schedules. Engineers and teachers create student accounts and manage enrollments; teachers enroll students in their own classes. Account creation and enrollment must be authorized on the server, and user-editable fields cannot grant roles.
+- A class is scoped to a teacher and name. Recurring slots and enrollments reference the same class. Schedules use `Europe/Istanbul`, with 26 twenty-minute slots from 08:30 to 17:10; classes need not occur every day. Allow later assignment via the API. A teacher's assigned room is separate from scheduled classrooms.
+- Students see only the active enrolled classroom's rolling 10-minute average clipped to the start of class. Enforce that in the backend at request time and clear the view at class end. Teachers see current/latest readings and averages for their rooms and classes. Store readings in UTC and keep them until manually deleted.
+- Teachers and engineers can create CO₂ and temperature alerts and receive their own alerts by SMS, email, or both. Saving waits for a fresh reading. At or above the threshold, send once and latch; re-arm only strictly below threshold minus 75 ppm (CO₂) or 3 °C (temperature). Persist the latch and notification jobs atomically so reprocessing a reading or restarting doesn't send twice. Reuse the Cloudflare email adapter.
+
+## C# implementation guide
+
+1. Create a console worker referencing the existing Core.User, Core.School, Core.Sensor, and Telemetry projects. Reuse MQTTnet and `HttpClient`; don't add an HTTP listener. Map PocketBase records to stable CAPR GUIDs, and use a limited worker identity.
+2. Use PocketBase migrations for users, classes, slots, enrollments, rooms, devices, readings, alarms, and notification jobs. Use thin PocketBase routes for protected operations that need server-side rules. Hand C# domain operations such as rule creation to the worker via durable records, and reuse `User.CreateAlarmRule` after checking role and room ownership.
+3. Consume the existing CAPR telemetry topic contract. Check the registered device and classroom, preserve timestamps, and deduplicate by device and message ID before evaluating a rule. Add the latch behavior around `AlarmRule.IsTriggered`; save the reading, updated latch, and notification event in one transactional PocketBase operation. Verify unauthorized classroom access, class boundaries, reprocessing, and the exact trigger and re-arm boundaries.
+
+## SMS and operations
+
+The separate Luckfox daemon uses QMI for LTE and a separate AT port on the same Quectel modem and SIM. It connects outbound with `tokio`, `tokio-serial`, and `reqwest`/rustls on static ARMv7 hard-float musl. Use authenticated PocketBase SSE, `/pending` for reconciliation, `/claim` for atomic claims, `/status` for idempotent status reports, and a bounded persistent spool. Restrict `/send` to authorized application callers and enforce rate limits and quotas server-side. SMS is outbound-only and SMS OTP is deferred. Treat modem acceptance as submitted, delivery reports as delivered, and uncertain submissions as unknown without automatic retries. Document BusyBox restart, AT and QMI device paths, APN, TLS trust, time, and persistent storage; firmware work stays separate.
+
+The first gateway sends to one E.164 number configured locally on the Luckfox. CAPR enqueues text through `/send`; the gateway subscribes to a PocketBase custom realtime topic scoped to its device identity. SSE events are only wake-ups. The gateway reconciles at startup, after subscribing, and periodically, so a missed event does not lose a queued message. Dispatch is independent of the sensor MQTT broker. Start with one SMS segment and modem submission status; add carrier delivery-report correlation after verifying how the EC21 reports delivery on the deployed SIM.
+
+## Notes about Digital Ocean
+`Scripts/droplet.py` provisions the Droplet and updates the four dedicated Cloudflare host records. It supports start, stop, local backup, restore onto a new Droplet, and deletion. Archive PocketBase data into `./backup_pocketbase/` relative to the invocation directory, with timestamps and no overwrites. Require a verified local archive before deletion. On restore, reconcile in-flight SMS before enabling dispatch. Powering off preserves the Droplet and continues billing; deletion ends Droplet billing.

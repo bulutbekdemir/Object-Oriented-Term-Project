@@ -11,12 +11,6 @@ Current implementation status
 - [ ] Core domain model finalized
 - [ ] Telemetry event contract defined
 - [ ] C# MQTT sensor simulator created
-- [ ] AWS IoT Core Thing and device policy configured
-- [ ] IoT Rule configured
-- [ ] Telemetry Lambda created
-- [ ] DynamoDB schema implemented
-- [ ] API Lambda created
-- [ ] Cognito roles configured
-- [ ] Tauri client connected
+- [ ] Droplet configured
+- [ ] Web client connected
 - [ ] Tests added
-- [ ] AWS deployment configured
