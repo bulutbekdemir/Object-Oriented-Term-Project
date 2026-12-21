@@ -6,6 +6,10 @@
     <Project Path="Capr.Libraries/Capr.Libraries.Core/Capr.Libraries.Core.csproj" />
     <Project Path="Capr.Libraries/Capr.Libraries.Telemetry/Capr.Libraries.Telemetry.csproj" />
   </Folder>
+  <Folder Name="/Capr.Runtimes/">
+    <Project Path="Capr.Runtimes/Capr.Runtimes.MockSensor/Capr.Runtimes.MockSensor.csproj" />
+    <Project Path="Capr.Runtimes/Capr.Runtimes.TelemetryWorker/Capr.Runtimes.TelemetryWorker.csproj" />
+  </Folder>
   <Folder Name="/Capr.Tests/">
     <Project Path="Capr.Tests/Capr.Tests.Libaries.Telemetry.Unit/Capr.Tests.Libaries.Telemetry.Unit.csproj" />
     <Project Path="Capr.Tests/Capr.Tests.Function/Capr.Tests.Function.csproj" />

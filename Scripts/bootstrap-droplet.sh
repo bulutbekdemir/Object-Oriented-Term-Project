@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 
-version=$1 checksum=$2 email=$3 mqtt_user=$4 mqtt_topic=$5
+version=$1 checksum=$2 email=$3 mqtt_user=$4
 IFS= read -r mqtt_password
 
 work=$(mktemp -d)
@@ -28,7 +28,8 @@ After=network.target
 User=pocketbase
 Group=pocketbase
 WorkingDirectory=/opt/capr
-ExecStart=/usr/local/bin/pocketbase serve --http=127.0.0.1:8090 --dir=/var/lib/capr/pb_data --hooksDir=/opt/capr/pb_hooks --migrationsDir=/opt/capr/pb_migrations
+Environment=TZ=Europe/Istanbul
+ExecStart=/usr/local/bin/pocketbase serve --http=127.0.0.1:8090 --dir=/var/lib/capr/pb_data --hooksDir=/opt/capr/pb_hooks --migrationsDir=/opt/capr/pb_migrations --dev=false --automigrate=false --hooksWatch=false --hooksPool=4
 Restart=on-failure
 NoNewPrivileges=true
 
@@ -100,10 +101,28 @@ if [[ ! -e /etc/mosquitto/capr-passwords ]]; then
     mosquitto_passwd -U "$work/passwords"
     install -m 0640 -o root -g mosquitto "$work/passwords" /etc/mosquitto/capr-passwords
 fi
-if [[ ! -e /etc/mosquitto/capr-acl ]]; then
-    printf 'user %s\ntopic write %s\n' "$mqtt_user" "$mqtt_topic" > "$work/acl"
-    install -m 0640 -o root -g mosquitto "$work/acl" /etc/mosquitto/capr-acl
-fi
+acl=/etc/mosquitto/capr-acl
+[[ -e "$acl" ]] || acl=/dev/null
+awk -v publisher="$mqtt_user" '
+    $1 == "user" {
+        shared = ($2 == publisher)
+        if (shared && !found) {
+            found = 1
+            print
+            print "topic write #"
+            next
+        }
+    }
+    shared && $1 == "topic" && $2 == "write" { next }
+    { print }
+    END {
+        if (!found) {
+            print "user " publisher
+            print "topic write #"
+        }
+    }
+' "$acl" > "$work/acl"
+install -m 0640 -o root -g mosquitto "$work/acl" /etc/mosquitto/capr-acl
 
 cat > /etc/mosquitto/conf.d/capr.conf <<'EOF'
 allow_anonymous false

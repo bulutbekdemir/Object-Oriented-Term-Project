@@ -55,20 +55,22 @@ SNAPSHOT = r"""
 set -euo pipefail
 umask 077
 work=$(mktemp -d)
-worker_active=false
-if systemctl is-active --quiet capr-worker.service; then worker_active=true; fi
+active=()
+for service in capr-worker.service capr-notify.service; do
+    if systemctl is-active --quiet "$service"; then active+=("$service"); fi
+done
 cleanup() {
     local status=$?
     rm -f -- "$work/snapshot.tar.gz"
     rmdir -- "$work"
     if [[ "$1" = restart || "$status" != 0 ]]; then
         systemctl start pocketbase.service || status=1
-        if "$worker_active"; then systemctl start capr-worker.service || status=1; fi
+        if ((${#active[@]})); then systemctl start "${active[@]}" || status=1; fi
     fi
     exit "$status"
 }
 trap 'cleanup "$1"' EXIT
-if "$worker_active"; then systemctl stop capr-worker.service; fi
+if ((${#active[@]})); then systemctl stop "${active[@]}"; fi
 systemctl stop pocketbase.service
 tar -C /var/lib/capr -czf "$work/snapshot.tar.gz" pb_data
 sha256sum "$work/snapshot.tar.gz"
@@ -112,6 +114,38 @@ def required(config, key):
     return value
 
 
+def ssh_key_references(value):
+    keys = value.replace(",", " ").split()
+    references = []
+    for key in keys:
+        if re.fullmatch(r"[1-9][0-9]*", key):
+            references.append(int(key))
+        elif re.fullmatch(r"(?:[0-9a-fA-F]{2}:){15}[0-9a-fA-F]{2}", key):
+            references.append(key.lower())
+        else:
+            raise ValueError("DO_SSH_KEYS needs DigitalOcean key IDs or fingerprints, not the public key text. "
+                             "Upload the .pub key in DigitalOcean, then run droplet.py ssh-keys.")
+    if not references:
+        raise ValueError("DO_SSH_KEYS must contain at least one DigitalOcean SSH key ID or fingerprint.")
+    return references
+
+
+def api_error_detail(base, problem, token):
+    if not isinstance(problem, dict):
+        return ""
+    if base == CF_API:
+        messages = [
+            f"{error['code']}: {error['message']}" if isinstance(error.get("code"), int) else error["message"]
+            for error in problem.get("errors") or []
+            if isinstance(error, dict) and isinstance(error.get("message"), str)
+        ]
+    else:
+        message = problem.get("message")
+        messages = [message] if isinstance(message, str) else []
+    detail = " ".join("; ".join(messages).replace(token, "[redacted]").split())
+    return f" — {detail[:400]}" if detail else ""
+
+
 def api(base, token, path, method="GET", payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     request = Request(
@@ -124,10 +158,14 @@ def api(base, token, path, method="GET", payload=None):
         with urlopen(request, timeout=30) as response:
             body = response.read()
     except HTTPError as error:
-        raise RuntimeError(f"{method} {request.full_url}: HTTP {error.code}") from error
+        try:
+            detail = api_error_detail(base, json.loads(error.read(8192)), token)
+        except (OSError, ValueError):
+            detail = ""
+        raise RuntimeError(f"{method} {request.full_url}: HTTP {error.code}{detail}") from error
     result = json.loads(body) if body else {}
     if result.get("success") is False:
-        raise RuntimeError(f"{method} {request.full_url}: {result.get('errors')}")
+        raise RuntimeError(f"{method} {request.full_url}: API request failed{api_error_detail(base, result, token)}")
     return result
 
 
@@ -183,12 +221,24 @@ def dns_changes(config, address, *, remove=False):
     base_path = f"/zones/{zone}/dns_records"
     changes = []
     for hostname in RECORDS:
-        query = urlencode({"name.exact": hostname, "per_page": 100})
-        response = api(CF_API, token, f"{base_path}?{query}")
-        records = response["result"]
-        addresses = [record for record in records if record["type"] == "A"]
-        if len(addresses) > 1 or any(record["type"] in {"AAAA", "CNAME"} for record in records):
-            raise RuntimeError(f"Ambiguous address records for {hostname}; resolve them in Cloudflare first.")
+        records = []
+        page = 1
+        while True:
+            query = urlencode({"name": hostname, "page": page})
+            response = api(CF_API, token, f"{base_path}?{query}")
+            records.extend(record for record in response["result"]
+                           if record["name"].rstrip(".").lower() == hostname)
+            if page >= response.get("result_info", {}).get("total_pages", 1):
+                break
+            page += 1
+        addresses = [record for record in records if record["type"] in {"A", "AAAA", "CNAME"}]
+        if len(addresses) > 1 or (addresses and addresses[0]["type"] != "A"):
+            found = ", ".join(f"{record['type']} {record['content']}" for record in addresses)
+            raise RuntimeError(
+                f"Ambiguous address records for {hostname}: {found}. "
+                f"For this IPv4-only Droplet, leave one A record pointing to {address} "
+                "and no AAAA or CNAME records for this hostname. No DNS records were changed."
+            )
         existing = addresses[0] if addresses else None
         marker = "Managed by CAPR droplet.py"
         if remove:
@@ -230,18 +280,18 @@ def wait_for_cloud_init(config, address):
 
 
 def setup_settings(config):
-    keys = ("POCKETBASE_VERSION", "POCKETBASE_SHA256", "ACME_EMAIL", "MQTT_USERNAME", "MQTT_PUBLISH_TOPIC")
-    version, checksum, email, username, topic = (required(config, key) for key in keys)
+    keys = ("POCKETBASE_VERSION", "POCKETBASE_SHA256", "ACME_EMAIL", "MQTT_USERNAME")
+    version, checksum, email, username = (required(config, key) for key in keys)
     if not re.fullmatch(r"\d+\.\d+\.\d+", version) or not re.fullmatch(r"[a-fA-F0-9]{64}", checksum):
         raise ValueError("Use a PocketBase release version (no v prefix) and its Linux amd64 ZIP SHA-256.")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", username):
         raise ValueError("MQTT_USERNAME must contain only letters, digits, dots, underscores, or dashes.")
-    if not re.fullmatch(r"capr/v1/classrooms/[A-Za-z0-9-]+/devices/[A-Za-z0-9-]+/telemetry", topic):
-        raise ValueError("MQTT_PUBLISH_TOPIC must be one exact CAPR device telemetry topic.")
+    if username == "capr-telemetry-worker":
+        raise ValueError("MQTT_USERNAME is for the publishing device; capr-telemetry-worker is reserved.")
     password = required(config, "MQTT_PASSWORD")
     if any(character in password for character in ":\r\n\0"):
         raise ValueError("MQTT_PASSWORD cannot contain colons, newlines, or null bytes.")
-    return (version, checksum.lower(), email, username, topic), password
+    return (version, checksum.lower(), email, username), password
 
 
 def configure(config, address, settings, archive=None):
@@ -250,8 +300,9 @@ def configure(config, address, settings, archive=None):
     if archive is not None:
         with archive.open("rb") as stream:
             subprocess.run(ssh_args(config, address, shlex.join(["bash", "-c", RESTORE])), stdin=stream, check=True)
-    for directory in ("pb_migrations", "pb_hooks"):
-        files = sorted((SCRIPT_DIR.parent / directory).glob("*.js"))
+    for directory, pattern in (("pb_migrations", "*.js"), ("pb_hooks", "*.js"), ("pb_public", "*")):
+        files = sorted(path for path in (SCRIPT_DIR.parent / directory).glob(pattern)
+                       if path.is_file() and not path.name.startswith("."))
         if not files:
             continue
         bundle = io.BytesIO()
@@ -265,6 +316,64 @@ def configure(config, address, settings, archive=None):
     script = (SCRIPT_DIR / "bootstrap-droplet.sh").read_text()
     command = shlex.join(["bash", "-c", script, "capr-bootstrap", *arguments])
     subprocess.run(ssh_args(config, address, command), input=password + "\n", text=True, check=True, timeout=900)
+
+
+def mqtt_reader_password(config):
+    mqtt_password = required(config, "WORKER_MQTT_PASSWORD")
+    if any(character in mqtt_password for character in ":\r\n\0"):
+        raise ValueError("WORKER_MQTT_PASSWORD cannot contain colons, newlines, or null bytes.")
+    return mqtt_password
+
+
+def install_mqtt_reader(config, address, password):
+    script = (SCRIPT_DIR / "install-mqtt-reader.sh").read_text()
+    command = shlex.join(["bash", "-c", script])
+    subprocess.run(ssh_args(config, address, command), input=password + "\n", text=True, check=True)
+
+
+def deploy_worker(config, address):
+    mqtt_password = mqtt_reader_password(config)
+    settings = {
+        "MQTT": "127.0.0.1", "MQTT_PORT": "1883", "MQTT_USERNAME": "capr-telemetry-worker",
+        "MQTT_PASSWORD": mqtt_password, "MQTT_CLIENT_ID": "capr-droplet-telemetry-worker",
+        "PB_URL": "http://127.0.0.1:8090",
+        "PB_ACCOUNT_EMAIL": required(config, "PB_ACCOUNT_EMAIL"),
+        "PB_PASSWORD": required(config, "PB_PASSWORD"),
+    }
+    email = ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_EMAIL_FROM")
+    sms = ("CAPR_SMS_SENDER_EMAIL", "CAPR_SMS_SENDER_PASSWORD")
+    for group in (email, sms):
+        if any(config.get(key) for key in group):
+            settings.update({key: required(config, key) for key in group})
+
+    lines = []
+    for key, value in settings.items():
+        if any(character in value for character in "\r\n\0"):
+            raise ValueError(f"{key} cannot contain newlines or null bytes.")
+        escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+        lines.append(f'{key}="{escaped}"')
+
+    project = SCRIPT_DIR.parent / "src/Capr.Runtimes/Capr.Runtimes.TelemetryWorker/Capr.Runtimes.TelemetryWorker.csproj"
+    release = f"/opt/capr/releases/{secrets.token_hex(8)}"
+    with tempfile.TemporaryDirectory(prefix="capr-publish-") as temporary:
+        directory = Path(temporary)
+        output = directory / "worker"
+        subprocess.run(["dotnet", "publish", str(project), "-c", "Release", "-r", "linux-x64",
+                        "--self-contained", "true", "-o", str(output)], check=True)
+        archive = directory / "worker.tar.gz"
+        with tarfile.open(archive, "w:gz") as bundle:
+            for path in output.iterdir():
+                bundle.add(path, arcname=path.name)
+        stage = f"install -d -m 0755 {release} && tar --no-same-owner -xzf - -C {release}"
+        with archive.open("rb") as data:
+            subprocess.run(ssh_args(config, address, stage), stdin=data, check=True)
+
+    script = (SCRIPT_DIR / "install-worker.sh").read_text()
+    dispatch = "true" if email[0] in settings or sms[0] in settings else "false"
+    command = shlex.join(["bash", "-c", script, "capr-worker", dispatch, release])
+    install_mqtt_reader(config, address, mqtt_password)
+    subprocess.run(ssh_args(config, address, command), input="\n".join([*lines, ""]),
+                   text=True, check=True)
 
 
 def verify_archive(path):
@@ -333,26 +442,52 @@ def backup(config, address, droplet_id, keep_stopped):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--env-file", type=Path, default=Path(".env"))
+    config_options = argparse.ArgumentParser(add_help=False)
+    config_options.add_argument(
+        "--env-file", type=Path, default=argparse.SUPPRESS,
+        help="configuration file (default: ./.env, then Scripts/.env)",
+    )
+    parser = argparse.ArgumentParser(description=__doc__, parents=[config_options])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("create", "status", "start", "stop", "backup"):
-        commands.add_parser(name)
-    setup = commands.add_parser("setup", help="retry setup on the existing Droplet")
+    for name in ("create", "status", "start", "stop", "backup", "deploy-worker"):
+        commands.add_parser(name, parents=[config_options])
+    commands.add_parser("mqtt-reader", parents=[config_options], help="set the read-only MQTT worker password")
+    commands.add_parser("ssh-keys", parents=[config_options], help="list DigitalOcean SSH key IDs")
+    setup = commands.add_parser("setup", parents=[config_options], help="retry setup on the existing Droplet")
     setup.add_argument("--archive", type=Path, help="retry a restore if the remote data directory does not exist")
-    restore = commands.add_parser("restore", help="create a fresh Droplet from a local backup")
+    restore = commands.add_parser("restore", parents=[config_options], help="create a fresh Droplet from a local backup")
     restore.add_argument("archive", type=Path)
-    delete = commands.add_parser("delete", help="back up and delete the matching Droplet")
+    delete = commands.add_parser("delete", parents=[config_options], help="back up and delete the matching Droplet")
     delete.add_argument("id", type=int, help="explicit Droplet ID from status")
     args = parser.parse_args()
-    config = load_config(args.env_file)
+
+    config_path = getattr(args, "env_file", None)
+    if config_path is not None:
+        config_path = config_path.expanduser()
+        if not config_path.is_file():
+            parser.error(f"--env-file expects a file: {config_path} (for example, Scripts/.env)")
+    else:
+        config_path = Path(".env")
+        if not config_path.is_file():
+            config_path = SCRIPT_DIR / ".env"
+    config = load_config(config_path)
     token = required(config, "DIGITALOCEAN_TOKEN")
+
+    if args.command == "ssh-keys":
+        page = 1
+        while True:
+            response = api(DO_API, token, f"/account/keys?per_page=200&page={page}")
+            for key in response["ssh_keys"]:
+                print(f"{key['id']}\t{key['name']}\t{key['fingerprint']}")
+            if not response.get("links", {}).get("pages", {}).get("next"):
+                if page == 1 and not response["ssh_keys"]:
+                    print("No SSH keys registered in this DigitalOcean team.")
+                return
+            page += 1
 
     if args.command in {"create", "restore"}:
         settings = setup_settings(config)
-        keys = shlex.split(required(config, "DO_SSH_KEYS").replace(",", " "))
-        if not keys:
-            raise ValueError("DO_SSH_KEYS must contain at least one DigitalOcean SSH key ID or fingerprint.")
+        keys = ssh_key_references(required(config, "DO_SSH_KEYS"))
         required(config, "CLOUDFLARE_DNS_API_TOKEN")
         required(config, "CLOUDFLARE_ZONE_ID")
         archive = args.archive.resolve() if args.command == "restore" else None
@@ -360,7 +495,7 @@ def main():
             verify_archive(archive)
         if managed_droplet(token, allow_missing=True):
             raise RuntimeError("A managed Droplet already exists. Use status or retry setup; no new Droplet was created.")
-        payload = DO_SETTINGS | {"ssh_keys": [int(key) if key.isdecimal() else key for key in keys]}
+        payload = DO_SETTINGS | {"ssh_keys": keys}
         droplet_id = api(DO_API, token, "/droplets", "POST", payload)["droplet"]["id"]
         print(f"Created Droplet {droplet_id}; waiting for first boot.", flush=True)
         configure(config, wait_for_active(token, droplet_id), settings, archive)
@@ -383,6 +518,11 @@ def main():
         if archive is not None:
             verify_archive(archive)
         configure(config, wait_for_active(token, droplet_id), setup_settings(config), archive)
+    elif args.command == "deploy-worker":
+        deploy_worker(config, wait_for_active(token, droplet_id))
+    elif args.command == "mqtt-reader":
+        install_mqtt_reader(config, wait_for_active(token, droplet_id), mqtt_reader_password(config))
+        print("Configured the capr-telemetry-worker MQTT account.")
     else:
         if args.command == "delete" and args.id != droplet_id:
             raise ValueError(f"Requested ID {args.id} does not match managed Droplet {droplet_id}.")

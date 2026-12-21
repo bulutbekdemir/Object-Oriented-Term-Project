@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CAPR Classroom Monitor</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="topbar">
+            <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">C</span><span>CAPR<small>Classroom air quality</small></span></a>
+            <button id="logout" class="quiet" type="button" hidden>Sign out</button>
+        </div>
+    </header>
+    <main>
+        <p id="notice" role="status"></p>
+        <section id="login" class="login-layout">
+            <div class="login-intro">
+                <p class="eyebrow">Classroom air quality</p>
+                <h1>How’s the air in your classroom?</h1>
+                <p>See room readings, follow your class schedule, and get notified when air quality crosses a limit.</p>
+            </div>
+            <form id="login-form" class="card">
+                <h2>Sign in to CAPR</h2>
+                <p class="muted">Use the account provided by your teacher or engineer.</p>
+                <label>Email address <input name="email" type="email" autocomplete="username" required></label>
+                <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+                <button type="submit">Sign in</button>
+                <p class="muted">First time here? Open the setup link from your teacher or engineer.</p>
+            </form>
+        </section>
+        <section id="account-setup" class="card account-setup" hidden>
+            <h1>Set your password</h1>
+            <p>Choose the password you’ll use to sign in to CAPR.</p>
+            <form id="password-form">
+                <label>New password <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+                <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+                <button type="submit">Set password and sign in</button>
+            </form>
+            <a id="back-to-login" href="/">Back to sign in</a>
+        </section>
+        <div id="dashboard" hidden></div>
+        <dialog id="setup-link" aria-labelledby="setup-link-title">
+            <div id="setup-link-content"></div>
+            <form method="dialog"><button class="quiet">Done</button></form>
+        </dialog>
+    </main>
+</body>
+</html>

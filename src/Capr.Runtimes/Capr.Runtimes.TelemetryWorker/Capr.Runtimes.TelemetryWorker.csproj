@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MQTTnet" Version="5.1.0.1559" />
+    <ProjectReference Include="../../Capr.Libraries/Capr.Libraries.Core.Sensor/Capr.Libraries.Core.Sensor.csproj" />
+  </ItemGroup>
+
 </Project>

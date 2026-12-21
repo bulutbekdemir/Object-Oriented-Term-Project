@@ -11,9 +11,10 @@ using Telemetry = Capr.Libraries.Telemetry;
 using Capr.Runtimes.MockSensor;
 
 #if LOCAL
-Console.WriteLine("Hi\nPlease configure .env file\nDetails (will be) in docs/env.md");
-
-EnvReader.Load(".env");
+if (File.Exists(".env"))
+{
+    EnvReader.Load(".env");
+}
 #endif
 
 string? _debug = Environment.GetEnvironmentVariable("DEBUG");
@@ -50,7 +51,11 @@ Telemetry.ICreateTelemetryId _telemetryIdCreator = new Telemetry.TelemetryId();
 Telemetry.ICreateTelemetry _telemetryCreator = new Telemetry.CreateTelemetry();
 
 using var publisher = new MqttPublisher(); // AI assited code idont get it whats happening  in this line only. I know the consequences.
-await publisher.ConnectAsync(MQTT, 1883, SensorId.ToString());
+bool mqttTls = Environment.GetEnvironmentVariable("MQTT_TLS") == "true";
+int mqttPort = int.Parse(Environment.GetEnvironmentVariable("MQTT_PORT") ?? (mqttTls ? "8883" : "1883"));
+await publisher.ConnectAsync(MQTT, mqttPort, SensorId.ToString(),
+    Environment.GetEnvironmentVariable("MQTT_USERNAME"),
+    Environment.GetEnvironmentVariable("MQTT_PASSWORD"), mqttTls);
 
 switch (_sensorType)
 {
